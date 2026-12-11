@@ -1,0 +1,6 @@
+{
+  "name": "ReelForge",
+  "description": "Analyze your Instagram profile and generate daily ready-made Reels with voice scripts, hooks, shot lists, and captions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

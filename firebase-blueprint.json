@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Instagram creator profile, niche configuration, and AI-generated brand audit.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "instagramHandle": {
+          "type": "string",
+          "description": "Instagram username or handle."
+        },
+        "niche": {
+          "type": "string",
+          "description": "Primary Instagram content niche."
+        },
+        "targetAudience": {
+          "type": "string",
+          "description": "Target audience description."
+        },
+        "brandVoice": {
+          "type": "string",
+          "description": "Preferred speaking and writing tone for Reels."
+        },
+        "contentGoal": {
+          "type": "string",
+          "description": "Primary Instagram growth or conversion goal."
+        },
+        "bioSummary": {
+          "type": "string",
+          "description": "Bio or current content notes analyzed by AI."
+        },
+        "auditSummary": {
+          "type": "string",
+          "description": "AI analysis summary of the Instagram profile."
+        },
+        "contentPillars": {
+          "type": "array",
+          "description": "Recommended daily content pillars."
+        },
+        "growthOpportunities": {
+          "type": "array",
+          "description": "Actionable Instagram growth improvements."
+        },
+        "bestPostingTime": {
+          "type": "string",
+          "description": "Recommended daily Reel posting window."
+        },
+        "recommendedFormat": {
+          "type": "string",
+          "description": "Recommended visual Reel format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "instagramHandle",
+        "niche",
+        "targetAudience",
+        "brandVoice",
+        "contentGoal",
+        "bioSummary",
+        "auditSummary",
+        "contentPillars",
+        "growthOpportunities",
+        "bestPostingTime",
+        "recommendedFormat",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReelPack": {
+      "title": "ReelPack",
+      "description": "Complete ready-made daily Instagram Reel package including hook, storyboard scenes, voice script, caption, and hashtags.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Associated CreatorProfile document ID."
+        },
+        "scheduledDate": {
+          "type": "string",
+          "description": "Target posting date (YYYY-MM-DD)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reel concept title."
+        },
+        "pillar": {
+          "type": "string",
+          "description": "Content pillar tag."
+        },
+        "formatType": {
+          "type": "string",
+          "description": "Reel production format."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Recommended Reel length in seconds."
+        },
+        "bestPostTime": {
+          "type": "string",
+          "description": "Recommended posting time."
+        },
+        "audioVibe": {
+          "type": "string",
+          "description": "Music/audio pacing direction."
+        },
+        "hookLine": {
+          "type": "string",
+          "description": "Spoken opening 3-second hook."
+        },
+        "onScreenHookText": {
+          "type": "string",
+          "description": "On-screen cover/opening text overlay."
+        },
+        "voiceScript": {
+          "type": "string",
+          "description": "Full ready-to-read voiceover script."
+        },
+        "sceneSteps": {
+          "type": "array",
+          "description": "Ordered scene-by-scene shot list entries."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Ready-to-paste Instagram caption."
+        },
+        "hashtags": {
+          "type": "array",
+          "description": "Curated Instagram hashtags."
+        },
+        "callToAction": {
+          "type": "string",
+          "description": "Engagement or conversion CTA."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["DRAFT", "READY", "POSTED"],
+          "description": "Production readiness stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "profileId",
+        "scheduledDate",
+        "title",
+        "pillar",
+        "formatType",
+        "durationSeconds",
+        "bestPostTime",
+        "audioVibe",
+        "hookLine",
+        "onScreenHookText",
+        "voiceScript",
+        "sceneSteps",
+        "caption",
+        "hashtags",
+        "callToAction",
+        "stage",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/creator_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "User-owned Instagram creator profile and AI audit report."
+    },
+    "/users/{userId}/reel_packs/{reelId}": {
+      "schema": { "$ref": "#/entities/ReelPack" },
+      "description": "User-owned daily ready-made Instagram Reel packages."
+    }
+  }
+}

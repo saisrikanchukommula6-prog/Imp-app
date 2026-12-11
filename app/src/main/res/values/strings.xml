@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">ReelForge</string>
+    <string name="studio_tagline">Analyze Instagram. Ship daily Reels.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_analyze">Analyze</string>
+    <string name="generate_today_reel">Generate Today\'s Reel</string>
+    <string name="generate_batch">Generate 3-Day Batch</string>
+    <string name="analyze_instagram">Analyze Instagram</string>
+</resources>

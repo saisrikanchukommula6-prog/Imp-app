@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidCreatorProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.instagramHandle is string && data.instagramHandle.size() >= 1 && data.instagramHandle.size() <= 80 &&
+             data.niche is string && data.niche.size() >= 1 && data.niche.size() <= 160 &&
+             data.targetAudience is string && data.targetAudience.size() <= 400 &&
+             data.brandVoice is string && data.brandVoice.size() >= 1 && data.brandVoice.size() <= 100 &&
+             data.contentGoal is string && data.contentGoal.size() >= 1 && data.contentGoal.size() <= 100 &&
+             data.bioSummary is string && data.bioSummary.size() <= 800 &&
+             data.auditSummary is string && data.auditSummary.size() <= 4000 &&
+             isValidStringList(data.contentPillars, 10) &&
+             isValidStringList(data.growthOpportunities, 10) &&
+             data.bestPostingTime is string && data.bestPostingTime.size() <= 100 &&
+             data.recommendedFormat is string && data.recommendedFormat.size() <= 200;
+    }
+
+    function isValidReelStage(stage) {
+      return stage in ['DRAFT', 'READY', 'POSTED'];
+    }
+
+    function isValidReelPack(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.profileId is string && isValidId(data.profileId) &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.pillar is string && data.pillar.size() >= 1 && data.pillar.size() <= 100 &&
+             data.formatType is string && data.formatType.size() >= 1 && data.formatType.size() <= 120 &&
+             data.durationSeconds is int && data.durationSeconds >= 5 && data.durationSeconds <= 180 &&
+             data.bestPostTime is string && data.bestPostTime.size() >= 1 && data.bestPostTime.size() <= 80 &&
+             data.audioVibe is string && data.audioVibe.size() <= 300 &&
+             data.hookLine is string && data.hookLine.size() >= 1 && data.hookLine.size() <= 500 &&
+             data.onScreenHookText is string && data.onScreenHookText.size() <= 300 &&
+             data.voiceScript is string && data.voiceScript.size() >= 1 && data.voiceScript.size() <= 6000 &&
+             isValidStringList(data.sceneSteps, 12) &&
+             data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 4000 &&
+             isValidStringList(data.hashtags, 30) &&
+             data.callToAction is string && data.callToAction.size() <= 400 &&
+             isValidReelStage(data.stage);
+    }
+
+    match /users/{userId}/creator_profiles/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'instagramHandle', 'niche', 'targetAudience',
+                         'brandVoice', 'contentGoal', 'bioSummary', 'auditSummary',
+                         'contentPillars', 'growthOpportunities', 'bestPostingTime',
+                         'recommendedFormat', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'instagramHandle', 'niche', 'targetAudience',
+                         'brandVoice', 'contentGoal', 'bioSummary', 'auditSummary',
+                         'contentPillars', 'growthOpportunities', 'bestPostingTime',
+                         'recommendedFormat', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidCreatorProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidCreatorProfile(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'instagramHandle', 'niche', 'targetAudience',
+                         'brandVoice', 'contentGoal', 'bioSummary', 'auditSummary',
+                         'contentPillars', 'growthOpportunities', 'bestPostingTime',
+                         'recommendedFormat', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/reel_packs/{reelId} {
+      allow get: if isOwner(userId) && isValidId(reelId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(reelId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'profileId', 'scheduledDate', 'title', 'pillar',
+                         'formatType', 'durationSeconds', 'bestPostTime', 'audioVibe',
+                         'hookLine', 'onScreenHookText', 'voiceScript', 'sceneSteps',
+                         'caption', 'hashtags', 'callToAction', 'stage',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'profileId', 'scheduledDate', 'title', 'pillar',
+                         'formatType', 'durationSeconds', 'bestPostTime', 'audioVibe',
+                         'hookLine', 'onScreenHookText', 'voiceScript', 'sceneSteps',
+                         'caption', 'hashtags', 'callToAction', 'stage',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidReelPack(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidReelPack(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(reelId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().profileId == existing().profileId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action 1: Update stage or schedule date
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'scheduledDate', 'updatedAt']) ||
+                         // Action 2: Refine Reel creative content (hook, script, caption, scenes, metadata)
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'scheduledDate', 'title', 'pillar', 'formatType',
+                           'durationSeconds', 'bestPostTime', 'audioVibe',
+                           'hookLine', 'onScreenHookText', 'voiceScript', 'sceneSteps',
+                           'caption', 'hashtags', 'callToAction', 'stage', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(reelId);
+    }
+  }
+}
